@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Game Controller Tester</title>
+  <script type="module" crossorigin src="/assets/index-b2a7kH6U.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CPe51ZGT.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="conn-dot"></span>
+        <h1>3D Controller Tester</h1>
+        <span id="conn-status" class="pill">Waiting for controller... (press any button)</span>
+      </div>
+      <div class="controls">
+        <select id="gamepad-select" title="Select connected gamepad">
+          <option value="0">Slot 1 — None</option>
+        </select>
+        <select id="layout-select" title="Button label style">
+          <option value="gp100">Ant Esports GP100</option>
+          <option value="xbox">Xbox Layout (A/B/X/Y)</option>
+          <option value="ps">PlayStation Layout (✕/○/□/△)</option>
+        </select>
+        <button id="rumble-btn" title="Test dual-motor vibration">Test Rumble</button>
+        <button id="reset-cam-btn">Reset Camera</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="viewport-wrap">
+        <div id="canvas-container"></div>
+        <div class="cam-hud">
+          <button data-cam="front">Front</button>
+          <button data-cam="top">Top</button>
+          <button data-cam="back">Triggers</button>
+          <button id="orbit-toggle-btn">Auto-Orbit: Off</button>
+          <span class="hint">Drag to orbit • Scroll to zoom</span>
+        </div>
+      </section>
+
+      <aside class="diagnostics">
+        <div class="card">
+          <div class="card-title">
+            <span>Analog Sticks &amp; Drift</span>
+            <label class="deadzone-label">
+              Deadzone: <strong id="dz-val">0.05</strong>
+              <input id="deadzone" type="range" min="0" max="0.3" step="0.01" value="0.05" />
+            </label>
+          </div>
+          <div class="sticks-grid">
+            <div class="stick-box">
+              <canvas id="ls-canvas" width="140" height="140"></canvas>
+              <div class="stick-meta">
+                <span>Left Stick</span>
+                <code id="ls-coords">0.00, 0.00</code>
+              </div>
+            </div>
+            <div class="stick-box">
+              <canvas id="rs-canvas" width="140" height="140"></canvas>
+              <div class="stick-meta">
+                <span>Right Stick</span>
+                <code id="rs-coords">0.00, 0.00</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Analog Triggers</div>
+          <div class="trigger-row">
+            <span id="lt-label">LT / L2</span>
+            <div class="bar-track"><div id="lt-bar" class="bar-fill"></div></div>
+            <code id="lt-val">0%</code>
+          </div>
+          <div class="trigger-row">
+            <span id="rt-label">RT / R2</span>
+            <div class="bar-track"><div id="rt-bar" class="bar-fill"></div></div>
+            <code id="rt-val">0%</code>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Button Matrix</span>
+            <span class="hint-sm">Click any to simulate in 3D</span>
+          </div>
+          <div id="btn-grid" class="btn-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Device Info</div>
+          <div id="device-info" class="device-info">
+            Plug in a USB/Bluetooth controller and press any button, or click buttons above to preview in 3D.
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+</body>
+</html>
