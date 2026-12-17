@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vighnesh"
+version = "0.1.0"
+description = "Vighnesh - Local Uncensored Llama AI Coding Agent with Web UI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+vighnesh = "vighnesh.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vighnesh*"]
+
+[tool.setuptools.package-data]
+vighnesh = ["ui/*"]

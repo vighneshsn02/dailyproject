@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vighnesh — Local Uncensored AI Coding Agent</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #f97316;
+      --accent-dim: rgba(249, 115, 22, 0.14);
+      --green: #3fb950;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 310px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.online { color: var(--green); border-color: rgba(63, 185, 80, 0.4); }
+    .badge.offline { color: var(--red); border-color: rgba(248, 81, 73, 0.4); }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .section label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--muted); }
+    button.primary {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.danger {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--red);
+      border-color: rgba(248, 81, 73, 0.4);
+    }
+    button.approve {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+      border-color: rgba(63, 185, 80, 0.4);
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .file-tree {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .file-tree .file-line {
+      cursor: pointer;
+      display: block;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .file-tree .file-line:hover {
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .pull-box {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      display: none;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--panel);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .msg {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .msg.user {
+      background: var(--accent-dim);
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+    .msg .role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .msg.user .role { color: var(--accent); }
+    .msg pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      position: relative;
+    }
+    .msg code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(110, 118, 129, 0.2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .msg pre code {
+      background: transparent;
+      padding: 0;
+    }
+    .tool-card {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      background: #12171e;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .tool-card summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .tool-card pre {
+      margin: 8px 0 0;
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      max-height: 280px;
+      color: var(--muted);
+    }
+    .approval-card {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .approval-card pre {
+      background: var(--bg);
+      padding: 8px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 220px;
+    }
+
+    .composer {
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px 24px;
+    }
+    .composer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 14px;
+      resize: none;
+      min-height: 46px;
+      max-height: 180px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(860px, 100%);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1><span class="dot"></span> VIGHNESH</h1>
+      <span id="ollama-badge" class="badge">checking...</span>
+    </div>
+
+    <div class="section">
+      <label>Uncensored Llama Model</label>
+      <select id="model-select"></select>
+      <div class="row">
+        <input id="custom-model" type="text" placeholder="e.g. dolphin-llama3:8b" />
+        <button id="pull-btn" title="Pull model via Ollama">Pull</button>
+      </div>
+      <div id="pull-box" class="pull-box"></div>
+    </div>
+
+    <div class="section">
+      <label>Workspace Directory</label>
+      <div class="row">
+        <input id="workspace-input" type="text" />
+        <button id="workspace-btn">Set</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Agent Permissions</label>
+      <div class="toggle">
+        <span>Auto-approve file edits</span>
+        <input id="auto-writes" type="checkbox" />
+      </div>
+      <div class="toggle">
+        <span>Auto-approve commands</span>
+        <input id="auto-cmds" type="checkbox" />
+      </div>
+    </div>
+
+    <div class="section" style="flex:1; min-height:120px;">
+      <div class="row" style="justify-content:space-between;">
+        <label>Workspace Files</label>
+        <button id="refresh-files" style="padding:2px 7px; font-size:11px;">Refresh</button>
+      </div>
+      <div id="file-tree" class="file-tree">Loading...</div>
+    </div>
+
+    <button id="reset-btn">New Chat Session</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span id="status-text">Ready — Local Uncensored Coding Agent</span>
+      <span id="active-model-label" style="font-family: var(--mono);"></span>
+    </header>
+
+    <div id="chat" class="chat">
+      <div class="msg">
+        <div class="role">Vighnesh</div>
+        <div>
+          Welcome to <strong>Vighnesh</strong> — your local uncensored Llama coding agent.<br/>
+          Select or pull an uncensored Llama model on the left (e.g. <code>dolphin-llama3:8b</code>), then ask me to inspect, write, debug, or run code in your workspace.
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <textarea id="prompt" placeholder="Ask Vighnesh to build, edit, explain, or debug code... (Enter to send, Shift+Enter for newline)"></textarea>
+        <button id="send-btn" class="primary">Send</button>
+        <button id="stop-btn" class="danger" style="display:none;">Stop</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="file-modal" class="modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title"></span>
+        <button onclick="document.getElementById('file-modal').style.display='none'">Close</button>
+      </div>
+      <pre id="modal-body" class="modal-body"></pre>
+    </div>
+  </div>
+
+  <script>
+    const chatEl = document.getElementById("chat");
+    const promptEl = document.getElementById("prompt");
+    const sendBtn = document.getElementById("send-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const modelSelect = document.getElementById("model-select");
+    const customModel = document.getElementById("custom-model");
+    const pullBtn = document.getElementById("pull-btn");
+    const pullBox = document.getElementById("pull-box");
+    const wsInput = document.getElementById("workspace-input");
+    const wsBtn = document.getElementById("workspace-btn");
+    const autoWrites = document.getElementById("auto-writes");
+    const autoCmds = document.getElementById("auto-cmds");
+    const fileTree = document.getElementById("file-tree");
+    const statusText = document.getElementById("status-text");
+    const ollamaBadge = document.getElementById("ollama-badge");
+    const activeModelLabel = document.getElementById("active-model-label");
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderMarkdown(text) {
+      // Strip raw tool_call blocks from main bubble since they render as tool cards
+      let cleaned = text.replace(/<tool_call>[\s\S]*?<\/tool_call>/g, "").trim();
+      if (!cleaned && text.includes("<tool_call>")) {
+        return "<em>Running tools...</em>";
+      }
+      let html = escapeHtml(cleaned);
+      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        return `<pre><code>${code}</code></pre>`;
+      });
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\n/g, "<br/>");
+      return html;
+    }
+
+    function appendMessage(role, html) {
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "You" ? "user" : "");
+      div.innerHTML = `<div class="role">${role}</div><div class="body">${html}</div>`;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div.querySelector(".body");
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      ollamaBadge.textContent = data.ollama_online ? "Ollama Online" : "Ollama Offline";
+      ollamaBadge.className = "badge " + (data.ollama_online ? "online" : "offline");
+      wsInput.value = data.workspace;
+      autoWrites.checked = data.auto_approve_writes;
+      autoCmds.checked = data.auto_approve_commands;
+      activeModelLabel.textContent = data.model;
+
+      modelSelect.innerHTML = "";
+      const seen = new Set();
+      if (data.installed_models.length > 0) {
+        const grp1 = document.createElement("optgroup");
+        grp1.label = "Installed in Ollama";
+        for (const m of data.installed_models) {
+          seen.add(m);
+          const opt = document.createElement("option");
+          opt.value = m;
+          opt.textContent = m;
+          grp1.appendChild(opt);
+        }
+        modelSelect.appendChild(grp1);
+      }
+      const grp2 = document.createElement("optgroup");
+      grp2.label = "Uncensored Llama Presets";
+      for (const p of data.presets) {
+        if (!seen.has(p.name)) {
+          const opt = document.createElement("option");
+          opt.value = p.name;
+          opt.textContent = `${p.label} (${p.name})`;
+          grp2.appendChild(opt);
+        }
+      }
+      modelSelect.appendChild(grp2);
+      if ([...modelSelect.options].some(o => o.value === data.model)) {
+        modelSelect.value = data.model;
+      }
+      loadFiles();
+    }
+
+    async function loadFiles() {
+      const res = await fetch("/api/files");
+      const data = await res.json();
+      const lines = data.listing.split("\n");
+      fileTree.innerHTML = "";
+      for (const line of lines) {
+        const span = document.createElement("span");
+        span.className = "file-line";
+        span.textContent = line;
+        const cleanPath = line.trim().replace(/\s+\(\d+\s+B\)$/, "");
+        if (cleanPath && !cleanPath.endsWith("/") && !cleanPath.startsWith("...")) {
+          span.onclick = () => previewFile(cleanPath);
+        }
+        fileTree.appendChild(span);
+      }
+    }
+
+    async function previewFile(path) {
+      const res = await fetch(`/api/file?path=${encodeURIComponent(path)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("modal-title").textContent = data.path;
+      document.getElementById("modal-body").textContent = data.content;
+      document.getElementById("file-modal").style.display = "flex";
+    }
+
+    async function saveSettings(patch) {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail || "Failed to update settings");
+        return;
+      }
+      const out = await res.json();
+      activeModelLabel.textContent = out.model;
+    }
+
+    modelSelect.onchange = () => {
+      customModel.value = modelSelect.value;
+      saveSettings({ model: modelSelect.value });
+    };
+    wsBtn.onclick = async () => {
+      await saveSettings({ workspace: wsInput.value });
+      loadFiles();
+    };
+    autoWrites.onchange = () => saveSettings({ auto_approve_writes: autoWrites.checked });
+    autoCmds.onchange = () => saveSettings({ auto_approve_commands: autoCmds.checked });
+    document.getElementById("refresh-files").onclick = loadFiles;
+
+    document.getElementById("reset-btn").onclick = async () => {
+      await fetch("/api/reset", { method: "POST" });
+      chatEl.innerHTML = "";
+      appendMessage("Vighnesh", "Started a fresh coding session.");
+    };
+
+    pullBtn.onclick = async () => {
+      const target = (customModel.value || modelSelect.value).trim();
+      if (!target) return;
+      pullBox.style.display = "block";
+      pullBox.textContent = `Pulling ${target}...`;
+      const res = await fetch("/api/pull", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: target }),
+      });
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const parts = buf.split("\n\n");
+        buf = parts.pop() || "";
+        for (const p of parts) {
+          if (!p.startsWith("data: ")) continue;
+          const obj = JSON.parse(p.slice(6));
+          if (obj.error) {
+            pullBox.textContent = "Error: " + obj.error;
+          } else if (obj.status) {
+            const pct = obj.total ? ` (${Math.round((obj.completed / obj.total) * 100)}%)` : "";
+            pullBox.textContent = obj.status + pct;
+          }
+        }
+      }
+      await saveSettings({ model: target });
+      await loadState();
+    };
+
+    async function sendPrompt() {
+      const text = promptEl.value.trim();
+      if (!text) return;
+      promptEl.value = "";
+      appendMessage("You", escapeHtml(text).replace(/\n/g, "<br/>"));
+
+      sendBtn.style.display = "none";
+      stopBtn.style.display = "inline-block";
+      let bodyEl = appendMessage("Vighnesh", "<em>Thinking...</em>");
+      let rawText = "";
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          bodyEl.innerHTML = `<span style="color:var(--red)">${escapeHtml(err.detail || "Request failed")}</span>`;
+          return;
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split("\n\n");
+          buf = parts.pop() || "";
+
+          for (const part of parts) {
+            if (!part.startsWith("data: ")) continue;
+            const ev = JSON.parse(part.slice(6));
+
+            if (ev.type === "status") {
+              statusText.textContent = ev.data.message;
+              if (ev.data.step > 1 && rawText.trim()) {
+                rawText = "";
+                bodyEl = appendMessage("Vighnesh", "<em>Thinking...</em>");
+              }
+            } else if (ev.type === "token") {
+              rawText += ev.data.text;
+              bodyEl.innerHTML = renderMarkdown(rawText);
+              chatEl.scrollTop = chatEl.scrollHeight;
+            } else if (ev.type === "tool_call") {
+              const card = document.createElement("details");
+              card.className = "tool-card";
+              card.innerHTML = `<summary>Tool: ${escapeHtml(ev.data.name)}</summary><pre>${escapeHtml(JSON.stringify(ev.data.arguments, null, 2))}</pre>`;
+              chatEl.appendChild(card);
+              chatEl.scrollTop = chatEl.scrollHeight;
+            } else if (ev.type === "approval_request") {
+              const box = document.createElement("div");
+              box.className = "approval-card";
+              box.innerHTML = `
+                <div style="font-weight:600; margin-bottom:6px;">Approval Required: <code>${escapeHtml(ev.data.name)}</code></div>
+                <pre>${escapeHtml(JSON.stringify(ev.data.arguments, null, 2))}</pre>
+                <div class="row" style="margin-top:8px;">
+                  <button class="approve">Approve</button>
+                  <button class="danger">Reject</button>
+                </div>
+              `;
+              const [yesBtn, noBtn] = box.querySelectorAll("button");
+              yesBtn.onclick = async () => {
+                yesBtn.disabled = noBtn.disabled = true;
+                await fetch("/api/approve", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ approval_id: ev.data.approval_id, approved: true }),
+                });
+                box.innerHTML = `<span style="color:var(--green)">Approved: ${escapeHtml(ev.data.name)}</span>`;
+              };
+              noBtn.onclick = async () => {
+                yesBtn.disabled = noBtn.disabled = true;
+                await fetch("/api/approve", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ approval_id: ev.data.approval_id, approved: false }),
+                });
+                box.innerHTML = `<span style="color:var(--red)">Rejected: ${escapeHtml(ev.data.name)}</span>`;
+              };
+              chatEl.appendChild(box);
+              chatEl.scrollTop = chatEl.scrollHeight;
+            } else if (ev.type === "tool_result") {
+              const card = document.createElement("details");
+              card.className = "tool-card";
+              card.innerHTML = `<summary>Result: ${escapeHtml(ev.data.name)}</summary><pre>${escapeHtml(ev.data.result)}</pre>`;
+              chatEl.appendChild(card);
+              chatEl.scrollTop = chatEl.scrollHeight;
+              loadFiles();
+            } else if (ev.type === "error") {
+              bodyEl.innerHTML = `<span style="color:var(--red)">${escapeHtml(ev.data.message)}</span>`;
+            } else if (ev.type === "done") {
+              statusText.textContent = "Ready";
+            }
+          }
+        }
+      } finally {
+        sendBtn.style.display = "inline-block";
+        stopBtn.style.display = "none";
+        statusText.textContent = "Ready";
+      }
+    }
+
+    sendBtn.onclick = sendPrompt;
+    stopBtn.onclick = () => fetch("/api/stop", { method: "POST" });
+    promptEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
